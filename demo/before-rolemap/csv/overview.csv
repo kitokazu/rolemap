@@ -1,0 +1,16 @@
+Employee,Dept,Role,Alpha,Beta,Gamma,Platform,TOTAL,Notes
+Shohei Ohtani,Engineering,Software Eng,60%,40%,,,100%,
+LeBron James,Engineering,Software Eng,,100%,,,100%,
+Taylor Swift,Program Office,PM,80%,,,,80%,20% line mgmt
+Serena Williams,Program Office,PM,,50%,50%,,100%,
+Beyonce Knowles,Design,Designer,100%,,,,100%,
+Tom Holland,Design,Designer,,,60%,40%,100%,
+Naomi Osaka,Quality,QA,50%,70%,,,100%?,alpha ends mid aug I think
+Meryl Streep,Engineering,Software Eng,100%,,,,100%,
+Olivia Rodrigo,Engineering,Software Eng,,,100%,,100%,new hire 2025
+Cristiano Ronaldo,Engineering,Software Eng,,,,80%,80%,20% free? ask Michael
+Mohamed Salah,Quality,QA,,100%,,,100%,
+Emma Watson,Program Office,PM,,,,60%,#REF!,formula broke when col inserted
+Harry Styles,Engineering,Software Eng,40%,,,60%,100%,
+Ariana Grande,Design,Designer,,,,100%,100%,
+Roger Federer,Quality,QA,,,,50%,50%,leaving platform Sep 30 (see PLT tab)

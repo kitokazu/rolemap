@@ -1,0 +1,13 @@
+#,Problem in this workbook,Where to look,How RoleMap solves it
+1,Same person duplicated across tabs with conflicting numbers (Shohei: 40% vs 50% on Beta),Overview E5 vs Project Beta C7,"Assignments are one record shown everywhere; matrix, employee and team views always agree"
+2,"Over-allocation goes unnoticed (Naomi is at 120%, total hand-typed as '100%?')",Overview H11,Live allocation totals with an over-capacity badge and a warning when saving >100%
+3,Broken formulas after inserting columns (#REF!),Overview H16,No formulas to break — totals are computed
+4,Duplicate people inflate headcount ('Ariana Grande' + 'A. Grande'),Internal Platform rows 9–10,Duplicate protection: assigning someone already on a team updates the existing assignment
+5,Name typos break lookups ('Meryl Streap' vs 'Streep' → #N/A),Skills Matrix A11,"One employee record; skills, assignments and profile are linked by identity, not text match"
+6,"Each PM keeps a different layout/format (%, FTE decimals, free text)",Compare Alpha vs Beta tab,One shared structure: projects × roles matrix with per-cell counts and FTE
+7,"Assignment end dates buried in notes ('rolling off Aug 15', 'Sep 30')","Alpha E10, Platform D11","End dates on the assignment itself, with end-assignment actions in the employee panel"
+8,"Competency data stale, missing or non-numeric ('good', blank rows, Mar 2026)","Skills Matrix rows 9, 12–13",Editable 1–5 ratings on the profile with a 'reviewed' date that updates on edit
+9,No team-level skill view — gap analysis done by eye,Skills Matrix note row 21,Team radar + per-skill coverage with automatic GAP badges below 3.0
+10,Audit trail is voluntary and incomplete ('NOT WRITTEN DOWN ANYWHERE'),Change log tab,"Automatic audit log of every move, add, end, allocation and skill change"
+11,"Whole-file versioning chaos (v13 in Teams, v14_FINAL2, merged copies)","Overview row 22, Change log",Single live app — no copies to merge
+12,Stale tabs nobody maintains (Gamma last touched in May),Project Gamma header,"Data updated where the work happens (drag & drop), not in a side document"

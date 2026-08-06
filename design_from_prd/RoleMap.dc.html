@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; padding: 0; background: #f7f8fa; }
+  body { font-family: 'Instrument Sans', 'Helvetica Neue', sans-serif; color: #1c1f2b; }
+  a { color: #4b5bd0; text-decoration: none; }
+  a:hover { color: #3a48b0; text-decoration: underline; }
+  * { box-sizing: border-box; }
+  @keyframes rm-slidein { from { transform: translateX(24px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+  @keyframes rm-fadein { from { opacity: 0; transform: translateY(6px) scale(0.98); } to { opacity: 1; transform: none; } }
+  @keyframes rm-toast { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-thumb { background: #d6d9e2; border-radius: 6px; border: 2px solid #f7f8fa; }
+  input::placeholder { color: #9aa0ae; }
+</style>
+</helmet>
+<div style="height: 100vh; display: flex; flex-direction: column; overflow: hidden;">
+  <div data-screen-label="Top bar" style="height: 56px; flex: none; display: flex; align-items: center; gap: 16px; padding: 0 20px; background: #ffffff; border-bottom: 1px solid #e6e8ee;">
+    <div style="display: flex; align-items: center; gap: 10px;">
+      <div style="width: 26px; height: 26px; border-radius: 7px; background: #4b5bd0; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 13px;">R</div>
+      <div style="font-weight: 700; font-size: 15px; letter-spacing: -0.01em;">RoleMap</div>
+      <div style="font-size: 12px; color: #9aa0ae; margin-left: 4px;">{{ headline }}</div>
+    </div>
+    <div style="flex: 1;"></div>
+    <input value="{{ search }}" onChange="{{ setSearch }}" placeholder="Search employees…" style="width: 240px; height: 32px; padding: 0 12px; border: 1px solid #e0e3ea; border-radius: 8px; font: inherit; font-size: 13px; outline: none; background: #f7f8fa;"></input>
+    <select value="{{ projectFilter }}" onChange="{{ setProjectFilter }}" style="height: 32px; padding: 0 8px; border: 1px solid #e0e3ea; border-radius: 8px; font: inherit; font-size: 13px; background: #fff; color: #3d4152; outline: none;">
+      <option value="all">All projects</option>
+      <sc-for list="{{ projectOptions }}" as="p" hint-placeholder-count="3">
+        <option value="{{ p.id }}">{{ p.name }}</option>
+      </sc-for>
+    </select>
+    <select value="{{ roleFilter }}" onChange="{{ setRoleFilter }}" style="height: 32px; padding: 0 8px; border: 1px solid #e0e3ea; border-radius: 8px; font: inherit; font-size: 13px; background: #fff; color: #3d4152; outline: none;">
+      <option value="all">All roles</option>
+      <sc-for list="{{ roleOptions }}" as="r" hint-placeholder-count="3">
+        <option value="{{ r.id }}">{{ r.name }}</option>
+      </sc-for>
+    </select>
+    <div style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: #8a8f9e; padding-left: 4px; border-left: 1px solid #e6e8ee;">
+      <span style="display: inline-block; width: 8px; height: 8px; border-radius: 3px; background: #e8a13c;"></span>
+      <span>over capacity</span>
+    </div>
+  </div>
+
+  <div data-screen-label="Matrix" style="flex: 1; overflow: auto; position: relative;">
+    <div style="display: grid; grid-template-columns: {{ gridCols }}; width: max-content; min-width: 100%; position: sticky; top: 0; z-index: 5;">
+      <div style="position: sticky; left: 0; z-index: 6; background: #f7f8fa; border-bottom: 1px solid #e6e8ee; border-right: 1px solid #e6e8ee; padding: 10px 16px; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #9aa0ae; display: flex; align-items: end;">Role / Project</div>
+      <sc-for list="{{ colHeaders }}" as="col" hint-placeholder-count="4">
+        <div style="background: #f7f8fa; border-bottom: 1px solid #e6e8ee; border-right: 1px solid #eceef3; padding: 10px 14px;">
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <span style="width: 8px; height: 8px; border-radius: 3px; background: {{ col.color }}; display: inline-block;"></span>
+            <span style="font-weight: 600; font-size: 13.5px;">{{ col.name }}</span>
+            <span style="font-size: 11px; color: #9aa0ae; font-weight: 500;">{{ col.code }}</span>
+          </div>
+          <div style="font-size: 11.5px; color: #8a8f9e; margin-top: 3px;">{{ col.summary }}</div>
+        </div>
+      </sc-for>
+    </div>
+    <sc-for list="{{ rows }}" as="row" hint-placeholder-count="4">
+      <div style="display: grid; grid-template-columns: {{ gridCols }}; width: max-content; min-width: 100%;">
+        <div style="position: sticky; left: 0; z-index: 4; background: #f7f8fa; border-right: 1px solid #e6e8ee; border-bottom: 1px solid #eceef3; padding: 14px 16px;">
+          <div style="font-weight: 600; font-size: 13px; color: #3d4152;">{{ row.name }}</div>
+          <div style="font-size: 11.5px; color: #9aa0ae; margin-top: 2px;">{{ row.count }} assigned</div>
+        </div>
+        <sc-for list="{{ row.cells }}" as="cell" hint-placeholder-count="4">
+          <div onClick="{{ cell.openTeam }}" onDragOver="{{ allowDrop }}" onDrop="{{ cell.drop }}" style="border-right: 1px solid #eceef3; border-bottom: 1px solid #eceef3; padding: 8px; min-height: 118px; background: {{ cell.bg }}; cursor: pointer; display: flex; flex-direction: column; gap: 4px;" style-hover="background: #f2f4f9;">
+            <sc-if value="{{ cell.hasMembers }}" hint-placeholder-val="{{ true }}">
+              <div style="display: flex; align-items: center; justify-content: space-between; padding: 0 4px 2px;">
+                <span style="font-size: 10.5px; font-weight: 600; letter-spacing: 0.05em; color: #a2a7b5;">{{ cell.count }}</span>
+                <span style="font-size: 10.5px; font-weight: 600; color: {{ cell.capColor }};">{{ cell.capacity }}</span>
+              </div>
+            </sc-if>
+            <sc-for list="{{ cell.cards }}" as="card" hint-placeholder-count="2">
+              <div draggable="{{ true }}" onDragStart="{{ card.dragStart }}" onClick="{{ card.open }}" style="background: #ffffff; border: 1px solid #e4e6ed; border-radius: 8px; padding: 6px 8px; display: flex; align-items: center; gap: 8px; cursor: grab; box-shadow: 0 1px 2px rgba(28,31,43,0.04);" style-hover="border-color: #c3c9e8; box-shadow: 0 2px 6px rgba(75,91,208,0.10);">
+                <div style="width: 24px; height: 24px; flex: none; border-radius: 50%; background: {{ card.avatarBg }}; color: {{ card.avatarFg }}; display: grid; place-items: center; font-size: 10px; font-weight: 700;">{{ card.initials }}</div>
+                <div style="flex: 1; min-width: 0;">
+                  <div style="font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ card.name }}</div>
+                  <sc-if value="{{ expandedCards }}" hint-placeholder-val="{{ false }}">
+                    <div style="font-size: 11px; color: #8a8f9e; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ card.subtitle }}</div>
+                  </sc-if>
+                </div>
+                <sc-if value="{{ card.multi }}" hint-placeholder-val="{{ false }}">
+                  <span title="Multiple assignments" style="font-size: 10px; font-weight: 700; color: #4b5bd0; background: #eef0fb; border-radius: 5px; padding: 1px 5px;">{{ card.multiLabel }}</span>
+                </sc-if>
+                <sc-if value="{{ card.warn }}" hint-placeholder-val="{{ false }}">
+                  <span title="Over 100% allocated" style="font-size: 10px; font-weight: 700; color: #96650e; background: #fbf0da; border-radius: 5px; padding: 1px 5px;">{{ card.totalPct }}</span>
+                </sc-if>
+                <span style="font-size: 11.5px; font-weight: 600; color: #6a7080; font-variant-numeric: tabular-nums;">{{ card.alloc }}</span>
+              </div>
+            </sc-for>
+            <sc-if value="{{ cell.empty }}" hint-placeholder-val="{{ false }}">
+              <div style="flex: 1; display: grid; place-items: center; border: 1px dashed #dfe2ea; border-radius: 8px; min-height: 84px; color: #b6bac6; font-size: 11.5px;">No one assigned</div>
+            </sc-if>
+          </div>
+        </sc-for>
+      </div>
+    </sc-for>
+  </div>
+
+  <sc-if value="{{ empPanel }}" hint-placeholder-val="{{ false }}">
+    <div data-screen-label="Employee panel" style="position: fixed; top: 56px; right: 0; bottom: 0; width: 400px; background: #ffffff; border-left: 1px solid #e6e8ee; box-shadow: -12px 0 32px rgba(28,31,43,0.08); z-index: 20; overflow-y: auto; animation: rm-slidein 0.18s ease;">
+      <div style="padding: 20px 20px 16px; border-bottom: 1px solid #eef0f4;">
+        <div style="display: flex; align-items: flex-start; gap: 12px;">
+          <div style="width: 44px; height: 44px; border-radius: 50%; background: #eef0fb; color: #4b5bd0; display: grid; place-items: center; font-size: 15px; font-weight: 700;">{{ empPanel.initials }}</div>
+          <div style="flex: 1;">
+            <div style="font-size: 16px; font-weight: 700; letter-spacing: -0.01em;">{{ empPanel.name }}</div>
+            <div style="font-size: 12.5px; color: #6a7080; margin-top: 2px;">{{ empPanel.title }}</div>
+            <div style="font-size: 12px; color: #9aa0ae; margin-top: 1px;">{{ empPanel.meta }}</div>
+          </div>
+          <button onClick="{{ closePanel }}" style="border: none; background: #f2f3f7; color: #6a7080; width: 26px; height: 26px; border-radius: 7px; cursor: pointer; font-size: 13px; font-family: inherit;">✕</button>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; margin-top: 14px; font-size: 12px;">
+          <div><span style="color: #9aa0ae;">Email</span><div style="color: #3d4152; margin-top: 1px;">{{ empPanel.email }}</div></div>
+          <div><span style="color: #9aa0ae;">Manager</span><div style="color: #3d4152; margin-top: 1px;">{{ empPanel.manager }}</div></div>
+          <div><span style="color: #9aa0ae;">Experience</span><div style="color: #3d4152; margin-top: 1px;">{{ empPanel.exp }}</div></div>
+          <div><span style="color: #9aa0ae;">At company</span><div style="color: #3d4152; margin-top: 1px;">{{ empPanel.tenure }}</div></div>
+        </div>
+      </div>
+      <div style="padding: 16px 20px; border-bottom: 1px solid #eef0f4;">
+        <div style="display: flex; align-items: baseline; justify-content: space-between;">
+          <div style="font-size: 11px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: #9aa0ae;">Assignments</div>
+          <div style="font-size: 12px; font-weight: 700; color: {{ empPanel.totalColor }};">{{ empPanel.totalLabel }}</div>
+        </div>
+        <div style="display: flex; height: 8px; border-radius: 4px; overflow: hidden; background: #eef0f4; margin-top: 8px;">
+          <sc-for list="{{ empPanel.segments }}" as="seg" hint-placeholder-count="2">
+            <div title="{{ seg.title }}" style="width: {{ seg.width }}; background: {{ seg.color }};"></div>
+          </sc-for>
+        </div>
+        <sc-if value="{{ empPanel.warn }}" hint-placeholder-val="{{ false }}">
+          <div style="margin-top: 8px; font-size: 12px; color: #96650e; background: #fbf0da; border-radius: 7px; padding: 7px 10px;">Total allocation exceeds 100% — consider rebalancing.</div>
+        </sc-if>
+        <div style="display: flex; flex-direction: column; gap: 6px; margin-top: 12px;">
+          <sc-for list="{{ empPanel.assignments }}" as="a" hint-placeholder-count="2">
+            <div style="display: flex; align-items: center; gap: 10px; border: 1px solid #eceef3; border-radius: 9px; padding: 9px 12px;">
+              <span style="width: 8px; height: 8px; border-radius: 3px; background: {{ a.color }}; flex: none;"></span>
+              <div style="flex: 1; min-width: 0;">
+                <div style="font-size: 12.5px; font-weight: 600;">{{ a.project }}</div>
+                <div style="font-size: 11.5px; color: #8a8f9e;">{{ a.detail }}</div>
+              </div>
+              <sc-if value="{{ a.primary }}" hint-placeholder-val="{{ false }}">
+                <span style="font-size: 10px; font-weight: 700; color: #4b5bd0; background: #eef0fb; border-radius: 5px; padding: 2px 6px;">PRIMARY</span>
+              </sc-if>
+              <span style="font-size: 12.5px; font-weight: 700; font-variant-numeric: tabular-nums;">{{ a.alloc }}</span>
+              <button onClick="{{ a.end }}" title="End assignment" style="border: none; background: transparent; color: #b6bac6; cursor: pointer; font-size: 13px; padding: 2px; font-family: inherit;" style-hover="color: #c04f4f;">✕</button>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+      <div style="padding: 16px 20px 24px;">
+        <div style="display: flex; align-items: baseline; justify-content: space-between;">
+          <div style="font-size: 11px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: #9aa0ae;">Skill profile</div>
+          <div style="font-size: 11.5px; color: #9aa0ae;">Reviewed {{ empPanel.reviewed }}</div>
+        </div>
+        <svg viewBox="-32 -14 284 250" style="width: 100%; margin-top: 4px;">
+          <polygon points="110,30 179.3,70 179.3,150 110,190 40.7,150 40.7,70" fill="none" stroke="#e6e8ee" stroke-width="1"></polygon>
+          <polygon points="110,46 165.4,78 165.4,142 110,174 54.6,142 54.6,78" fill="none" stroke="#eceef3" stroke-width="1"></polygon>
+          <polygon points="110,62 151.6,86 151.6,134 110,158 68.4,134 68.4,86" fill="none" stroke="#eceef3" stroke-width="1"></polygon>
+          <polygon points="110,78 137.7,94 137.7,126 110,142 82.3,126 82.3,94" fill="none" stroke="#eceef3" stroke-width="1"></polygon>
+          <polygon points="110,94 123.9,102 123.9,118 110,126 96.1,118 96.1,102" fill="none" stroke="#eceef3" stroke-width="1"></polygon>
+          <line x1="110" y1="110" x2="110" y2="30" stroke="#eceef3" stroke-width="1"></line>
+          <line x1="110" y1="110" x2="179.3" y2="70" stroke="#eceef3" stroke-width="1"></line>
+          <line x1="110" y1="110" x2="179.3" y2="150" stroke="#eceef3" stroke-width="1"></line>
+          <line x1="110" y1="110" x2="110" y2="190" stroke="#eceef3" stroke-width="1"></line>
+          <line x1="110" y1="110" x2="40.7" y2="150" stroke="#eceef3" stroke-width="1"></line>
+          <line x1="110" y1="110" x2="40.7" y2="70" stroke="#eceef3" stroke-width="1"></line>
+          <polygon points="{{ empPanel.radar }}" fill="rgba(75,91,208,0.16)" stroke="#4b5bd0" stroke-width="1.5"></polygon>
+          <text x="110" y="18" text-anchor="middle" font-size="10.5" fill="#8a8f9e">Technical</text>
+          <text x="188" y="64" text-anchor="start" font-size="10.5" fill="#8a8f9e">Sys design</text>
+          <text x="188" y="160" text-anchor="start" font-size="10.5" fill="#8a8f9e">Domain</text>
+          <text x="110" y="208" text-anchor="middle" font-size="10.5" fill="#8a8f9e">Comm</text>
+          <text x="32" y="160" text-anchor="end" font-size="10.5" fill="#8a8f9e">Leadership</text>
+          <text x="32" y="64" text-anchor="end" font-size="10.5" fill="#8a8f9e">Execution</text>
+        </svg>
+        <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 6px;">
+          <sc-for list="{{ empPanel.skills }}" as="s" hint-placeholder-count="6">
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <div style="width: 92px; flex: none; font-size: 12px; color: #3d4152;">{{ s.name }}</div>
+              <div style="flex: 1; height: 6px; background: #eef0f4; border-radius: 3px; overflow: hidden;"><div style="height: 100%; width: {{ s.width }}; background: #4b5bd0; border-radius: 3px;"></div></div>
+              <div style="width: 96px; flex: none; text-align: right; font-size: 11.5px; color: #6a7080;"><b style="color: #1c1f2b;">{{ s.rating }}</b> · {{ s.label }}</div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ teamPanel }}" hint-placeholder-val="{{ false }}">
+    <div data-screen-label="Team panel" style="position: fixed; top: 56px; right: 0; bottom: 0; width: 400px; background: #ffffff; border-left: 1px solid #e6e8ee; box-shadow: -12px 0 32px rgba(28,31,43,0.08); z-index: 20; overflow-y: auto; animation: rm-slidein 0.18s ease;">
+      <div style="padding: 20px 20px 16px; border-bottom: 1px solid #eef0f4;">
+        <div style="display: flex; align-items: flex-start; gap: 10px;">
+          <div style="flex: 1;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span style="width: 9px; height: 9px; border-radius: 3px; background: {{ teamPanel.color }};"></span>
+              <span style="font-size: 15px; font-weight: 700; letter-spacing: -0.01em;">{{ teamPanel.project }}</span>
+            </div>
+            <div style="font-size: 12.5px; color: #6a7080; margin-top: 3px;">{{ teamPanel.role }} team</div>
+          </div>
+          <button onClick="{{ closePanel }}" style="border: none; background: #f2f3f7; color: #6a7080; width: 26px; height: 26px; border-radius: 7px; cursor: pointer; font-size: 13px; font-family: inherit;">✕</button>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 14px;">
+          <div style="background: #f7f8fa; border-radius: 9px; padding: 9px 10px;"><div style="font-size: 16px; font-weight: 700;">{{ teamPanel.count }}</div><div style="font-size: 10.5px; color: #9aa0ae;">members</div></div>
+          <div style="background: #f7f8fa; border-radius: 9px; padding: 9px 10px;"><div style="font-size: 16px; font-weight: 700; color: {{ teamPanel.capColor }};">{{ teamPanel.capacity }}</div><div style="font-size: 10.5px; color: #9aa0ae;">capacity</div></div>
+          <div style="background: #f7f8fa; border-radius: 9px; padding: 9px 10px;"><div style="font-size: 16px; font-weight: 700;">{{ teamPanel.avgExp }}</div><div style="font-size: 10.5px; color: #9aa0ae;">avg exp</div></div>
+          <div style="background: #f7f8fa; border-radius: 9px; padding: 9px 10px;"><div style="font-size: 16px; font-weight: 700;">{{ teamPanel.avgRating }}</div><div style="font-size: 10.5px; color: #9aa0ae;">avg skill</div></div>
+        </div>
+        <sc-if value="{{ teamPanel.warnCount }}" hint-placeholder-val="{{ false }}">
+          <div style="margin-top: 10px; font-size: 12px; color: #96650e; background: #fbf0da; border-radius: 7px; padding: 7px 10px;">{{ teamPanel.warnText }}</div>
+        </sc-if>
+      </div>
+      <div style="padding: 14px 20px; border-bottom: 1px solid #eef0f4;">
+        <div style="display: flex; align-items: center; justify-content: space-between;">
+          <div style="font-size: 11px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: #9aa0ae;">Members</div>
+          <div style="display: flex; gap: 4px;">
+            <sc-for list="{{ teamPanel.sorts }}" as="sb" hint-placeholder-count="3">
+              <button onClick="{{ sb.set }}" style="border: 1px solid {{ sb.border }}; background: {{ sb.bg }}; color: {{ sb.fg }}; font-size: 11px; font-weight: 600; border-radius: 6px; padding: 3px 8px; cursor: pointer; font-family: inherit;">{{ sb.label }}</button>
+            </sc-for>
+          </div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 6px; margin-top: 10px;">
+          <sc-for list="{{ teamPanel.members }}" as="m" hint-placeholder-count="3">
+            <div style="display: flex; align-items: center; gap: 10px; border: 1px solid #eceef3; border-radius: 9px; padding: 8px 12px;">
+              <div style="width: 28px; height: 28px; flex: none; border-radius: 50%; background: #eef0fb; color: #4b5bd0; display: grid; place-items: center; font-size: 10.5px; font-weight: 700;">{{ m.initials }}</div>
+              <div style="flex: 1; min-width: 0;">
+                <a href="#" onClick="{{ m.open }}" style="font-size: 12.5px; font-weight: 600; color: #1c1f2b;">{{ m.name }}</a>
+                <div style="font-size: 11px; color: #8a8f9e;">{{ m.detail }}</div>
+              </div>
+              <sc-if value="{{ m.ending }}" hint-placeholder-val="{{ false }}">
+                <span style="font-size: 10px; font-weight: 600; color: #6a7080; background: #f2f3f7; border-radius: 5px; padding: 2px 6px;">{{ m.ending }}</span>
+              </sc-if>
+              <sc-if value="{{ m.warn }}" hint-placeholder-val="{{ false }}">
+                <span style="font-size: 10px; font-weight: 700; color: #96650e; background: #fbf0da; border-radius: 5px; padding: 2px 6px;">{{ m.totalPct }}</span>
+              </sc-if>
+              <span style="font-size: 12.5px; font-weight: 700; font-variant-numeric: tabular-nums;">{{ m.alloc }}</span>
+              <button onClick="{{ m.remove }}" title="Remove from team" style="border: none; background: transparent; color: #b6bac6; cursor: pointer; font-size: 13px; padding: 2px; font-family: inherit;" style-hover="color: #c04f4f;">✕</button>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+      <div style="padding: 14px 20px 24px;">
+        <div style="display: flex; align-items: baseline; justify-content: space-between;">
+          <div style="font-size: 11px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: #9aa0ae;">Team skill coverage</div>
+          <div style="font-size: 11.5px; color: #9aa0ae;">{{ teamPanel.aggLabel }}</div>
+        </div>
+        <svg viewBox="-32 -14 284 250" style="width: 100%; margin-top: 4px;">
+          <polygon points="110,30 179.3,70 179.3,150 110,190 40.7,150 40.7,70" fill="none" stroke="#e6e8ee" stroke-width="1"></polygon>
+          <polygon points="110,62 151.6,86 151.6,134 110,158 68.4,134 68.4,86" fill="none" stroke="#eceef3" stroke-width="1"></polygon>
+          <polygon points="110,94 123.9,102 123.9,118 110,126 96.1,118 96.1,102" fill="none" stroke="#eceef3" stroke-width="1"></polygon>
+          <line x1="110" y1="110" x2="110" y2="30" stroke="#eceef3" stroke-width="1"></line>
+          <line x1="110" y1="110" x2="179.3" y2="70" stroke="#eceef3" stroke-width="1"></line>
+          <line x1="110" y1="110" x2="179.3" y2="150" stroke="#eceef3" stroke-width="1"></line>
+          <line x1="110" y1="110" x2="110" y2="190" stroke="#eceef3" stroke-width="1"></line>
+          <line x1="110" y1="110" x2="40.7" y2="150" stroke="#eceef3" stroke-width="1"></line>
+          <line x1="110" y1="110" x2="40.7" y2="70" stroke="#eceef3" stroke-width="1"></line>
+          <polygon points="{{ teamPanel.radar }}" fill="rgba(75,91,208,0.16)" stroke="#4b5bd0" stroke-width="1.5"></polygon>
+          <text x="110" y="18" text-anchor="middle" font-size="10.5" fill="#8a8f9e">Technical</text>
+          <text x="188" y="64" text-anchor="start" font-size="10.5" fill="#8a8f9e">Sys design</text>
+          <text x="188" y="160" text-anchor="start" font-size="10.5" fill="#8a8f9e">Domain</text>
+          <text x="110" y="208" text-anchor="middle" font-size="10.5" fill="#8a8f9e">Comm</text>
+          <text x="32" y="160" text-anchor="end" font-size="10.5" fill="#8a8f9e">Leadership</text>
+          <text x="32" y="64" text-anchor="end" font-size="10.5" fill="#8a8f9e">Execution</text>
+        </svg>
+        <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 6px;">
+          <sc-for list="{{ teamPanel.coverage }}" as="c" hint-placeholder-count="6">
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <div style="width: 92px; flex: none; font-size: 12px; color: #3d4152;">{{ c.name }}</div>
+              <div style="flex: 1; height: 6px; background: #eef0f4; border-radius: 3px; overflow: hidden;"><div style="height: 100%; width: {{ c.width }}; background: {{ c.color }}; border-radius: 3px;"></div></div>
+              <div style="width: 34px; flex: none; text-align: right; font-size: 11.5px; font-weight: 700;">{{ c.value }}</div>
+              <sc-if value="{{ c.gap }}" hint-placeholder-val="{{ false }}">
+                <span style="font-size: 10px; font-weight: 700; color: #96650e; background: #fbf0da; border-radius: 5px; padding: 2px 6px;">GAP</span>
+              </sc-if>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ dialog }}" hint-placeholder-val="{{ false }}">
+    <div style="position: fixed; inset: 0; background: rgba(28,31,43,0.32); z-index: 30; display: grid; place-items: center;" onClick="{{ cancelDialog }}">
+      <div data-screen-label="Assignment dialog" onClick="{{ swallow }}" style="width: 420px; background: #ffffff; border-radius: 14px; box-shadow: 0 24px 64px rgba(28,31,43,0.24); padding: 20px; animation: rm-fadein 0.16s ease;">
+        <div style="font-size: 15px; font-weight: 700; letter-spacing: -0.01em;">{{ dialog.title }}</div>
+        <div style="font-size: 12.5px; color: #6a7080; margin-top: 3px;">{{ dialog.subtitle }}</div>
+        <sc-if value="{{ dialog.dup }}" hint-placeholder-val="{{ false }}">
+          <div style="margin-top: 10px; font-size: 12px; color: #3d4152; background: #f2f4f9; border-radius: 7px; padding: 7px 10px;">Already assigned to this team — saving will update the existing assignment.</div>
+        </sc-if>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px;">
+          <div onClick="{{ dialog.pickMove }}" style="border: 1.5px solid {{ dialog.moveBorder }}; background: {{ dialog.moveBg }}; border-radius: 10px; padding: 10px 12px; cursor: pointer;">
+            <div style="font-size: 12.5px; font-weight: 700;">Move</div>
+            <div style="font-size: 11.5px; color: #6a7080; margin-top: 2px;">{{ dialog.moveDesc }}</div>
+          </div>
+          <div onClick="{{ dialog.pickAdd }}" style="border: 1.5px solid {{ dialog.addBorder }}; background: {{ dialog.addBg }}; border-radius: 10px; padding: 10px 12px; cursor: pointer;">
+            <div style="font-size: 12.5px; font-weight: 700;">Add assignment</div>
+            <div style="font-size: 11.5px; color: #6a7080; margin-top: 2px;">Keep current team too</div>
+          </div>
+        </div>
+        <div style="margin-top: 14px;">
+          <div style="display: flex; align-items: baseline; justify-content: space-between;">
+            <span style="font-size: 12px; font-weight: 600; color: #3d4152;">Allocation</span>
+            <span style="font-size: 12px; color: {{ dialog.predColor }};">{{ dialog.predLabel }}</span>
+          </div>
+          <div style="display: flex; align-items: center; gap: 8px; margin-top: 8px;">
+            <input type="range" min="{{ 10 }}" max="{{ 100 }}" step="{{ 5 }}" value="{{ dialog.alloc }}" onChange="{{ dialog.setAlloc }}" style="flex: 1; accent-color: #4b5bd0;"></input>
+            <span style="width: 44px; text-align: right; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums;">{{ dialog.alloc }}%</span>
+          </div>
+        </div>
+        <sc-if value="{{ dialog.over }}" hint-placeholder-val="{{ false }}">
+          <div style="margin-top: 10px; font-size: 12px; color: #96650e; background: #fbf0da; border-radius: 7px; padding: 7px 10px;">This takes {{ dialog.firstName }} over 100%. You can still save — the change will be recorded.</div>
+        </sc-if>
+        <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px;">
+          <button onClick="{{ cancelDialog }}" style="border: 1px solid #e0e3ea; background: #fff; color: #3d4152; font-size: 13px; font-weight: 600; border-radius: 8px; padding: 8px 14px; cursor: pointer; font-family: inherit; white-space: nowrap; flex: none;">Cancel</button>
+          <button onClick="{{ confirmDialog }}" style="border: none; background: #4b5bd0; color: #fff; font-size: 13px; font-weight: 600; border-radius: 8px; padding: 8px 16px; cursor: pointer; font-family: inherit; white-space: nowrap; flex: none;" style-hover="background: #3a48b0;">{{ dialog.confirmLabel }}</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ toastMsg }}" hint-placeholder-val="{{ false }}">
+    <div style="position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #1c1f2b; color: #fff; font-size: 13px; padding: 10px 16px; border-radius: 10px; box-shadow: 0 8px 24px rgba(28,31,43,0.3); z-index: 40; animation: rm-toast 0.2s ease;">{{ toastMsg }}</div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;cardDensity&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;compact&quot;, &quot;expanded&quot;], &quot;default&quot;: &quot;compact&quot;, &quot;tsType&quot;: &quot;'compact' | 'expanded'&quot;, &quot;section&quot;: &quot;Matrix&quot;}, &quot;teamAggregation&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;average&quot;, &quot;max&quot;], &quot;default&quot;: &quot;average&quot;, &quot;tsType&quot;: &quot;'average' | 'max'&quot;, &quot;section&quot;: &quot;Team panel&quot;}}">
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.PROJECTS = [
+      { id: 'alpha', name: 'Project Alpha', code: 'ALP', color: '#4b5bd0' },
+      { id: 'beta', name: 'Project Beta', code: 'BET', color: '#0f9488' },
+      { id: 'gamma', name: 'Project Gamma', code: 'GAM', color: '#c14f78' },
+      { id: 'plat', name: 'Internal Platform', code: 'PLT', color: '#64748b' }
+    ];
+    this.ROLES = [
+      { id: 'pm', name: 'Project Manager' },
+      { id: 'se', name: 'Software Engineer' },
+      { id: 'des', name: 'Designer' },
+      { id: 'qa', name: 'QA Engineer' }
+    ];
+    this.SKILLS = ['Technical', 'System design', 'Domain', 'Communication', 'Leadership', 'Execution'];
+    this.RATING_LABELS = ['Beginner', 'Developing', 'Proficient', 'Advanced', 'Expert'];
+    this.EMPLOYEES = [
+      { id: 'e1', name: 'Sarah Chen', title: 'Senior Software Engineer', exp: 5, since: 2022, mgr: 'Dana Fox', skills: [4,4,3,4,2,4] },
+      { id: 'e2', name: 'Alex Rivera', title: 'Software Engineer', exp: 3, since: 2024, mgr: 'Dana Fox', skills: [3,2,3,3,2,3] },
+      { id: 'e3', name: 'Marcus Webb', title: 'Senior Project Manager', exp: 9, since: 2020, mgr: 'Iris Cole', skills: [2,3,5,5,4,5] },
+      { id: 'e4', name: 'Priya Sharma', title: 'Project Manager', exp: 6, since: 2022, mgr: 'Iris Cole', skills: [2,2,4,5,3,4] },
+      { id: 'e5', name: 'Elena Volkov', title: 'Senior Product Designer', exp: 7, since: 2021, mgr: 'Iris Cole', skills: [3,4,4,4,3,4] },
+      { id: 'e6', name: 'James Okafor', title: 'Product Designer', exp: 4, since: 2023, mgr: 'Iris Cole', skills: [3,3,3,4,2,3] },
+      { id: 'e7', name: 'Tom Nakamura', title: 'QA Engineer', exp: 5, since: 2022, mgr: 'Dana Fox', skills: [4,3,3,3,2,4] },
+      { id: 'e8', name: 'Lisa Andersson', title: 'Staff Software Engineer', exp: 11, since: 2019, mgr: 'Dana Fox', skills: [5,5,4,3,4,4] },
+      { id: 'e9', name: 'David Kim', title: 'Software Engineer', exp: 2, since: 2025, mgr: 'Dana Fox', skills: [3,2,2,3,1,3] },
+      { id: 'e10', name: 'Nina Rossi', title: 'Senior Software Engineer', exp: 8, since: 2021, mgr: 'Dana Fox', skills: [5,4,3,3,3,4] },
+      { id: 'e11', name: 'Omar Haddad', title: 'Senior QA Engineer', exp: 7, since: 2020, mgr: 'Dana Fox', skills: [4,3,4,3,3,5] },
+      { id: 'e12', name: 'Grace Liu', title: 'Project Manager', exp: 5, since: 2023, mgr: 'Iris Cole', skills: [2,2,4,4,3,4] },
+      { id: 'e13', name: 'Ben Carter', title: 'Software Engineer', exp: 4, since: 2023, mgr: 'Dana Fox', skills: [4,3,2,2,2,3] },
+      { id: 'e14', name: 'Ava Thompson', title: 'Product Designer', exp: 3, since: 2024, mgr: 'Iris Cole', skills: [3,3,2,4,2,3] },
+      { id: 'e15', name: 'Raj Patel', title: 'QA Engineer', exp: 6, since: 2021, mgr: 'Dana Fox', skills: [4,3,4,3,2,4] }
+    ];
+    this.state = {
+      search: '', roleFilter: 'all', projectFilter: 'all',
+      panel: null, dialog: null, drag: null, toast: null, sort: 'alloc',
+      assignments: [
+        { id: 'a1', emp: 'e1', p: 'alpha', r: 'se', alloc: 60, primary: true },
+        { id: 'a2', emp: 'e1', p: 'beta', r: 'se', alloc: 40 },
+        { id: 'a3', emp: 'e2', p: 'beta', r: 'se', alloc: 100, primary: true },
+        { id: 'a4', emp: 'e3', p: 'alpha', r: 'pm', alloc: 80, primary: true },
+        { id: 'a5', emp: 'e4', p: 'beta', r: 'pm', alloc: 50, primary: true },
+        { id: 'a6', emp: 'e4', p: 'gamma', r: 'pm', alloc: 50 },
+        { id: 'a7', emp: 'e5', p: 'alpha', r: 'des', alloc: 100, primary: true },
+        { id: 'a8', emp: 'e6', p: 'gamma', r: 'des', alloc: 60, primary: true },
+        { id: 'a9', emp: 'e6', p: 'plat', r: 'des', alloc: 40 },
+        { id: 'a10', emp: 'e7', p: 'alpha', r: 'qa', alloc: 50, ends: 'Aug 15' },
+        { id: 'a11', emp: 'e7', p: 'beta', r: 'qa', alloc: 70, primary: true },
+        { id: 'a12', emp: 'e8', p: 'alpha', r: 'se', alloc: 100, primary: true },
+        { id: 'a13', emp: 'e9', p: 'gamma', r: 'se', alloc: 100, primary: true },
+        { id: 'a14', emp: 'e10', p: 'plat', r: 'se', alloc: 80, primary: true },
+        { id: 'a15', emp: 'e11', p: 'beta', r: 'qa', alloc: 100, primary: true },
+        { id: 'a16', emp: 'e12', p: 'plat', r: 'pm', alloc: 60, primary: true },
+        { id: 'a17', emp: 'e13', p: 'alpha', r: 'se', alloc: 40 },
+        { id: 'a18', emp: 'e13', p: 'plat', r: 'se', alloc: 60, primary: true },
+        { id: 'a19', emp: 'e14', p: 'plat', r: 'des', alloc: 100, primary: true },
+        { id: 'a20', emp: 'e15', p: 'plat', r: 'qa', alloc: 50, primary: true, ends: 'Sep 30' }
+      ]
+    };
+  }
+  componentDidMount() {
+    this._esc = (e) => { if (e.key === 'Escape') this.setState({ dialog: null, panel: null }); };
+    window.addEventListener('keydown', this._esc);
+  }
+  componentWillUnmount() { window.removeEventListener('keydown', this._esc); }
+  emp(id) { return this.EMPLOYEES.find(e => e.id === id); }
+  proj(id) { return this.PROJECTS.find(p => p.id === id); }
+  role(id) { return this.ROLES.find(r => r.id === id); }
+  initials(name) { return name.split(' ').map(w => w[0]).join(''); }
+  first(name) { return name.split(' ')[0]; }
+  total(empId, list) { return (list || this.state.assignments).filter(a => a.emp === empId).reduce((s, a) => s + a.alloc, 0); }
+  countFor(empId) { return this.state.assignments.filter(a => a.emp === empId).length; }
+  showToast(msg) {
+    clearTimeout(this._tt);
+    this.setState({ toast: msg });
+    this._tt = setTimeout(() => this.setState({ toast: null }), 2800);
+  }
+  radarPoints(vals) {
+    const cx = 110, cy = 110, R = 80;
+    const angles = [-90, -30, 30, 90, 150, 210];
+    return vals.map((v, i) => {
+      const r = Math.max(0.4, v) / 5 * R, a = angles[i] * Math.PI / 180;
+      return (cx + r * Math.cos(a)).toFixed(1) + ',' + (cy + r * Math.sin(a)).toFixed(1);
+    }).join(' ');
+  }
+  endAssignment(id) {
+    const a = this.state.assignments.find(x => x.id === id);
+    if (!a) return;
+    this.setState({ assignments: this.state.assignments.filter(x => x.id !== id) });
+    this.showToast('Ended ' + this.first(this.emp(a.emp).name) + "'s assignment on " + this.proj(a.p).name);
+  }
+  confirmDrop() {
+    const d = this.state.dialog;
+    if (!d) return;
+    let list = this.state.assignments.slice();
+    const dup = list.find(a => a.emp === d.emp && a.p === d.to.p && a.r === d.to.r);
+    if (d.mode === 'move') {
+      list = list.filter(a => !(a.emp === d.emp && a.p === d.from.p && a.r === d.from.r));
+    }
+    if (dup) {
+      list = list.map(a => a === dup ? Object.assign({}, a, { alloc: d.alloc }) : a);
+    } else {
+      list.push({ id: 'a' + Date.now(), emp: d.emp, p: d.to.p, r: d.to.r, alloc: d.alloc });
+    }
+    this.setState({ assignments: list, dialog: null });
+    const verb = d.mode === 'move' ? 'Moved' : 'Added';
+    this.showToast(verb + ' ' + this.emp(d.emp).name + ' to ' + this.proj(d.to.p).name + ' · ' + this.role(d.to.r).name + ' (' + d.alloc + '%)');
+  }
+  renderVals() {
+    const S = this.state;
+    const q = S.search.trim().toLowerCase();
+    const projects = this.PROJECTS.filter(p => S.projectFilter === 'all' || p.id === S.projectFilter);
+    const roles = this.ROLES.filter(r => S.roleFilter === 'all' || r.id === S.roleFilter);
+    const capColor = (pct) => pct > projects.length * 0 && false ? '' : '#a2a7b5';
+    const colHeaders = projects.map(p => {
+      const as = S.assignments.filter(a => a.p === p.id);
+      const ppl = new Set(as.map(a => a.emp)).size;
+      const cap = as.reduce((s, a) => s + a.alloc, 0);
+      return { ...p, summary: ppl + ' people · ' + (cap / 100).toFixed(1) + ' FTE' };
+    });
+    const rows = roles.map(role => {
+      const roleAs = S.assignments.filter(a => a.r === role.id);
+      return {
+        name: role.name,
+        count: new Set(roleAs.map(a => a.emp)).size,
+        cells: projects.map(p => {
+          let cellAs = S.assignments.filter(a => a.p === p.id && a.r === role.id);
+          if (q) cellAs = cellAs.filter(a => this.emp(a.emp).name.toLowerCase().includes(q));
+          const cap = cellAs.reduce((s, a) => s + a.alloc, 0);
+          return {
+            hasMembers: cellAs.length > 0,
+            empty: cellAs.length === 0,
+            count: cellAs.length + (cellAs.length === 1 ? ' member' : ' members'),
+            capacity: cap + '%',
+            capColor: '#a2a7b5',
+            bg: '#fbfbfd',
+            openTeam: () => this.setState({ panel: { type: 'team', p: p.id, r: role.id } }),
+            drop: (e) => {
+              e.preventDefault();
+              const drag = this.state.drag;
+              if (!drag) return;
+              if (drag.from.p === p.id && drag.from.r === role.id) { this.setState({ drag: null }); return; }
+              this.setState({
+                drag: null,
+                dialog: { emp: drag.emp, from: drag.from, to: { p: p.id, r: role.id }, mode: 'move', alloc: 50 }
+              });
+            },
+            cards: cellAs.map(a => {
+              const e = this.emp(a.emp);
+              const tot = this.total(a.emp);
+              const n = this.countFor(a.emp);
+              return {
+                name: e.name,
+                initials: this.initials(e.name),
+                subtitle: e.title + ' · ' + e.exp + 'y',
+                avatarBg: '#eef0fb', avatarFg: '#4b5bd0',
+                alloc: a.alloc + '%',
+                multi: n > 1 && tot <= 100,
+                multiLabel: '×' + n,
+                warn: tot > 100,
+                totalPct: tot + '%',
+                open: (ev) => { ev.stopPropagation(); this.setState({ panel: { type: 'emp', id: e.id } }); },
+                dragStart: (ev) => {
+                  ev.dataTransfer.effectAllowed = 'copyMove';
+                  this.setState({ drag: { emp: e.id, from: { p: p.id, r: role.id }, alloc: a.alloc } });
+                }
+              };
+            })
+          };
+        })
+      };
+    });
+
+    let empPanel = null, teamPanel = null;
+    if (S.panel && S.panel.type === 'emp') {
+      const e = this.emp(S.panel.id);
+      const as = S.assignments.filter(a => a.emp === e.id);
+      const tot = this.total(e.id);
+      empPanel = {
+        name: e.name, initials: this.initials(e.name), title: e.title,
+        meta: 'Engineering · Remote', email: e.name.toLowerCase().replace(' ', '.') + '@company.com',
+        manager: e.mgr, exp: e.exp + ' years', tenure: 'Since ' + e.since,
+        totalLabel: tot + '% allocated', totalColor: tot > 100 ? '#96650e' : (tot < 100 ? '#8a8f9e' : '#0f9488'),
+        warn: tot > 100,
+        reviewed: 'Jun 2026',
+        segments: as.map(a => ({
+          width: (a.alloc / Math.max(tot, 100) * 100) + '%',
+          color: this.proj(a.p).color,
+          title: this.proj(a.p).name + ' ' + a.alloc + '%'
+        })),
+        assignments: as.map(a => ({
+          project: this.proj(a.p).name,
+          color: this.proj(a.p).color,
+          detail: this.role(a.r).name + (a.ends ? ' · ends ' + a.ends : ''),
+          primary: !!a.primary,
+          alloc: a.alloc + '%',
+          end: () => this.endAssignment(a.id)
+        })),
+        radar: this.radarPoints(e.skills),
+        skills: this.SKILLS.map((name, i) => ({
+          name, rating: e.skills[i],
+          label: this.RATING_LABELS[e.skills[i] - 1],
+          width: (e.skills[i] / 5 * 100) + '%'
+        }))
+      };
+    }
+    if (S.panel && S.panel.type === 'team') {
+      const p = this.proj(S.panel.p), r = this.role(S.panel.r);
+      let as = S.assignments.filter(a => a.p === p.id && a.r === r.id);
+      const emps = as.map(a => this.emp(a.emp));
+      const cap = as.reduce((s, a) => s + a.alloc, 0);
+      const avgExp = emps.length ? emps.reduce((s, e) => s + e.exp, 0) / emps.length : 0;
+      const agg = (this.props.teamAggregation ?? 'average');
+      const teamSkills = this.SKILLS.map((_, i) => {
+        if (!emps.length) return 0;
+        const vals = emps.map(e => e.skills[i]);
+        return agg === 'max' ? Math.max(...vals) : vals.reduce((s, v) => s + v, 0) / vals.length;
+      });
+      const allAvg = teamSkills.reduce((s, v) => s + v, 0) / 6;
+      const overs = as.filter(a => this.total(a.emp) > 100);
+      const sorted = as.slice().sort((a, b) => {
+        if (S.sort === 'name') return this.emp(a.emp).name.localeCompare(this.emp(b.emp).name);
+        if (S.sort === 'exp') return this.emp(b.emp).exp - this.emp(a.emp).exp;
+        return b.alloc - a.alloc;
+      });
+      teamPanel = {
+        project: p.name, role: r.name, color: p.color,
+        count: as.length,
+        capacity: (cap / 100).toFixed(1) + ' FTE',
+        capColor: '#1c1f2b',
+        avgExp: avgExp.toFixed(1) + 'y',
+        avgRating: emps.length ? allAvg.toFixed(1) : '—',
+        warnCount: overs.length > 0,
+        warnText: overs.length + (overs.length === 1 ? ' member is' : ' members are') + ' allocated above 100% across projects.',
+        aggLabel: agg === 'max' ? 'Team maximum' : 'Team average',
+        radar: this.radarPoints(teamSkills),
+        coverage: this.SKILLS.map((name, i) => {
+          const v = teamSkills[i];
+          return {
+            name, value: v ? v.toFixed(1) : '—',
+            width: (v / 5 * 100) + '%',
+            color: v < 3 ? '#e8a13c' : '#4b5bd0',
+            gap: v > 0 && v < 3
+          };
+        }),
+        sorts: ['alloc', 'exp', 'name'].map(k => ({
+          label: k === 'alloc' ? 'Allocation' : k === 'exp' ? 'Experience' : 'Name',
+          set: () => this.setState({ sort: k }),
+          border: S.sort === k ? '#c3c9e8' : '#e6e8ee',
+          bg: S.sort === k ? '#eef0fb' : '#fff',
+          fg: S.sort === k ? '#4b5bd0' : '#8a8f9e'
+        })),
+        members: sorted.map(a => {
+          const e = this.emp(a.emp);
+          const tot = this.total(a.emp);
+          return {
+            name: e.name, initials: this.initials(e.name),
+            detail: e.title + ' · ' + e.exp + 'y',
+            alloc: a.alloc + '%',
+            warn: tot > 100, totalPct: tot + '%',
+            ending: a.ends ? 'ends ' + a.ends : false,
+            open: (ev) => { ev.preventDefault(); this.setState({ panel: { type: 'emp', id: e.id } }); },
+            remove: () => this.endAssignment(a.id)
+          };
+        })
+      };
+    }
+
+    let dialog = null;
+    if (S.dialog) {
+      const d = S.dialog;
+      const e = this.emp(d.emp);
+      const toP = this.proj(d.to.p), toR = this.role(d.to.r);
+      const dup = S.assignments.find(a => a.emp === d.emp && a.p === d.to.p && a.r === d.to.r);
+      const fromA = S.assignments.find(a => a.emp === d.emp && a.p === d.from.p && a.r === d.from.r);
+      let pred = this.total(d.emp);
+      if (d.mode === 'move' && fromA) pred -= fromA.alloc;
+      if (dup) pred -= dup.alloc;
+      pred += d.alloc;
+      const sel = { border: '#4b5bd0', bg: '#eef0fb' }, unsel = { border: '#e6e8ee', bg: '#fff' };
+      dialog = {
+        title: (d.mode === 'move' ? 'Move ' : 'Add ') + e.name,
+        subtitle: 'To ' + toP.name + ' as ' + toR.name,
+        dup: !!dup,
+        moveDesc: 'Leave ' + this.proj(d.from.p).name,
+        moveBorder: d.mode === 'move' ? sel.border : unsel.border,
+        moveBg: d.mode === 'move' ? sel.bg : unsel.bg,
+        addBorder: d.mode === 'add' ? sel.border : unsel.border,
+        addBg: d.mode === 'add' ? sel.bg : unsel.bg,
+        pickMove: () => this.setState({ dialog: { ...d, mode: 'move' } }),
+        pickAdd: () => this.setState({ dialog: { ...d, mode: 'add' } }),
+        alloc: d.alloc,
+        setAlloc: (ev) => this.setState({ dialog: { ...d, alloc: Number(ev.target.value) } }),
+        firstName: this.first(e.name),
+        predLabel: 'Total after save: ' + pred + '%',
+        predColor: pred > 100 ? '#96650e' : '#8a8f9e',
+        over: pred > 100,
+        confirmLabel: d.mode === 'move' ? 'Move assignment' : 'Add assignment'
+      };
+    }
+
+    return {
+      headline: this.EMPLOYEES.length + ' employees · ' + this.PROJECTS.length + ' projects · ' + this.ROLES.length + ' roles',
+      search: S.search,
+      setSearch: (e) => this.setState({ search: e.target.value }),
+      projectFilter: S.projectFilter,
+      setProjectFilter: (e) => this.setState({ projectFilter: e.target.value }),
+      roleFilter: S.roleFilter,
+      setRoleFilter: (e) => this.setState({ roleFilter: e.target.value }),
+      projectOptions: this.PROJECTS,
+      roleOptions: this.ROLES,
+      gridCols: '176px ' + projects.map(() => '272px').join(' '),
+      colHeaders, rows,
+      expandedCards: (this.props.cardDensity ?? 'compact') === 'expanded',
+      allowDrop: (e) => e.preventDefault(),
+      empPanel, teamPanel, dialog,
+      closePanel: () => this.setState({ panel: null }),
+      cancelDialog: () => this.setState({ dialog: null }),
+      confirmDialog: () => this.confirmDrop(),
+      swallow: (e) => e.stopPropagation(),
+      toastMsg: S.toast
+    };
+  }
+}
+</script>
+</body>
+</html>
