@@ -29,7 +29,7 @@ function Card({ employee, assignment, project, role, density, assignments, dragR
       <div className="card-body">
         <div className="card-name">{employee.name}</div>
         {density === 'expanded' && (
-          <div className="card-sub">{tData('titles', employee.title)} · {employee.exp}y</div>
+          <div className="card-sub">{tData('titles', employee.title)} · {t('common.yearsShort', { n: employee.exp })}</div>
         )}
       </div>
       {n > 1 && tot <= 100 && (

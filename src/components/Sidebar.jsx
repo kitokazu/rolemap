@@ -23,7 +23,7 @@ const GROUPS = [
 export default function Sidebar({ view, pendingTimeOff }) {
   const { t, lang, setLang } = useI18n();
   return (
-    <nav className="sidebar" aria-label="Main navigation">
+    <nav className="sidebar" aria-label={t('nav.aria')}>
       <div className="side-brand">
         <div className="brand-mark">R</div>
         <div className="brand-name">RoleMap</div>

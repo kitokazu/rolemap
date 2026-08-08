@@ -106,7 +106,7 @@ export default function App() {
     setAssignments(assignments.filter((x) => x.id !== id));
     const e = empById(a.emp);
     pushAudit('audit.assignmentEnded', { name: e.name, project: projById(a.p).name, role: roleById(a.r).name, alloc: a.alloc });
-    showToast('toast.assignmentEnded', { first: first(e.name), project: projById(a.p).name });
+    showToast('toast.assignmentEnded', { name: e.name, first: first(e.name), project: projById(a.p).name });
   };
 
   const setSkill = (empId, skillIdx, val) => {
@@ -117,7 +117,7 @@ export default function App() {
       ? { ...x, skills: x.skills.map((s, i) => (i === skillIdx ? val : s)), reviewed: isoDate() }
       : x));
     pushAudit('audit.skillChanged', { name: e.name, skillIdx, prev, val });
-    showToast('toast.skillChanged', { first: first(e.name), skillIdx, val });
+    showToast('toast.skillChanged', { name: e.name, first: first(e.name), skillIdx, val });
   };
 
   const confirmDialog = () => {

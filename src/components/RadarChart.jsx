@@ -12,10 +12,10 @@ const LABELS = [
 ];
 
 export default function RadarChart({ points, gridLevels }) {
-  const { skillAxis } = useI18n();
+  const { t, skillAxis } = useI18n();
   const axis = skillAxis ?? SKILL_AXIS;
   return (
-    <svg className="radar" viewBox="-32 -14 284 250" role="img" aria-label="Skill radar chart">
+    <svg className="radar" viewBox="-32 -14 284 250" role="img" aria-label={t('common.skillRadar')}>
       {gridLevels.map((f, i) => (
         <polygon key={f} points={hexPoints(f)} fill="none"
           stroke={i === 0 ? '#e6e8ee' : '#eceef3'} strokeWidth="1" />

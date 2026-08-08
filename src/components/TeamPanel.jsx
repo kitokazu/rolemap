@@ -52,7 +52,7 @@ export default function TeamPanel({ projectId, roleId, employees, projects, role
         <div className="stat-grid">
           <div className="stat"><div className="stat-value">{teamAs.length}</div><div className="stat-label">{t('team.members')}</div></div>
           <div className="stat"><div className="stat-value">{(cap / 100).toFixed(1)} FTE</div><div className="stat-label">{t('team.capacity')}</div></div>
-          <div className="stat"><div className="stat-value">{avgExp.toFixed(1)}y</div><div className="stat-label">{t('team.avgExp')}</div></div>
+          <div className="stat"><div className="stat-value">{t('common.yearsShort', { n: avgExp.toFixed(1) })}</div><div className="stat-label">{t('team.avgExp')}</div></div>
           <div className="stat"><div className="stat-value">{members.length ? allAvg.toFixed(1) : '—'}</div><div className="stat-label">{t('team.avgSkill')}</div></div>
         </div>
         {overs.length > 0 && (
@@ -87,7 +87,7 @@ export default function TeamPanel({ projectId, roleId, employees, projects, role
                   <div className="item-name">
                     <a href="#" onClick={(ev) => { ev.preventDefault(); onOpenEmp(e.id); }}>{e.name}</a>
                   </div>
-                  <div className="item-detail">{tData('titles', e.title)} · {e.exp}y</div>
+                  <div className="item-detail">{tData('titles', e.title)} · {t('common.yearsShort', { n: e.exp })}</div>
                 </div>
                 {a.ends && <span className="badge-neutral">{t('team.endsBadge', { d: fmtDay(a.ends) })}</span>}
                 {tot > 100 && <span className="badge-warn">{tot}%</span>}

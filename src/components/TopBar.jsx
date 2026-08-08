@@ -18,7 +18,7 @@ export default function TopBar({
       {showSearch && (
         <input
           id="searchInput" className="tb-input" type="search"
-          placeholder={t('topbar.searchPlaceholder')} autoComplete="off"
+          placeholder={t(view === 'directory' ? 'dir.searchPlaceholder' : 'topbar.searchPlaceholder')} autoComplete="off"
           value={search} onChange={(e) => onSearch(e.target.value)}
         />
       )}

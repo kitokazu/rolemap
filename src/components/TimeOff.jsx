@@ -7,7 +7,7 @@ const dayCount = (r) =>
   Math.round((new Date(r.end + 'T00:00:00') - new Date(r.start + 'T00:00:00')) / 86400000) + 1;
 
 export default function TimeOff({ employees, timeOff, onResolve, onOpenEmp }) {
-  const { t, fmtDate, fmtDay } = useI18n();
+  const { t, fmtDate, fmtDay, fmtRange } = useI18n();
   const [month, setMonth] = useState(() => {
     const d = new Date();
     return new Date(d.getFullYear(), d.getMonth(), 1);
@@ -36,11 +36,11 @@ export default function TimeOff({ employees, timeOff, onResolve, onOpenEmp }) {
         <div className="cal-head">
           <div className="cal-title">{fmtDate(month, { year: 'numeric', month: 'long' })}</div>
           <div className="sort-group">
-            <button className="sort-btn" onClick={() => shiftMonth(-1)} aria-label="Previous month">‹</button>
+            <button className="sort-btn" onClick={() => shiftMonth(-1)} aria-label={t('to.prevMonth')}>‹</button>
             <button className="sort-btn" onClick={() => setMonth(new Date(new Date().getFullYear(), new Date().getMonth(), 1))}>
               {t('to.today')}
             </button>
-            <button className="sort-btn" onClick={() => shiftMonth(1)} aria-label="Next month">›</button>
+            <button className="sort-btn" onClick={() => shiftMonth(1)} aria-label={t('to.nextMonth')}>›</button>
           </div>
         </div>
         <div className="cal-weekdays">
@@ -109,7 +109,7 @@ export default function TimeOff({ employees, timeOff, onResolve, onOpenEmp }) {
                   <div className="item-body">
                     <div className="item-name">{e.name}</div>
                     <div className="item-detail">
-                      {t('to.types.' + r.type)} · {fmtDay(r.start)} – {fmtDay(r.end)} · {t('to.days', { n, count: n })}
+                      {t('to.types.' + r.type)} · {fmtRange(r.start, r.end)} · {t('to.days', { n, count: n })}
                     </div>
                   </div>
                   <div className="to-actions">
